@@ -581,13 +581,17 @@ extension BLTNItemManager {
      *
      * This method will call the `dismissalHandler` block of the current item if it was set.
      *
+     * Idempotent : un second appel pendant (ou après) la fermeture ne fait rien. `isShowingBulletin`
+     * reste vrai tant que l'animation de fermeture court, et un appelant qui s'y fie fermait deux
+     * fois — `assertIsPrepared` plantait alors en production.
+     *
      * - parameter animated: Whether to animate dismissal. Defaults to `true`.
      */
 
     @objc(dismissBulletinAnimated:)
     public func dismissBulletin(animated: Bool = true) {
 
-        assertIsPrepared()
+        guard isPrepared else { return }
         assertIsMainThread()
 
         currentItem.tearDown()
